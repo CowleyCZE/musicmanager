@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Žádná oprávnění k úložišti: soubory vybírá uživatel přes SAF picker
+         (OpenDocument/CreateDocument). Viz docs/MVP-A-OPRAVNENI.md. -->
+
 
     <application
         android:name=".MusicManagerApp"
