@@ -1,5 +1,6 @@
 package com.example.musicmanager.ui.screen
 
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -9,6 +10,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
@@ -48,13 +50,26 @@ fun SongInputScreen(
         }
     }
 
+    val context = LocalContext.current
+    // OpenDocument + trvalé oprávnění k URI, aby vybraný soubor šel
+    // použít i po restartu aplikace (viz docs/MVP-A-OPRAVNENI.md).
+    fun persist(uri: Uri?): Uri? {
+        uri?.let {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    it, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            }
+        }
+        return uri
+    }
     val audioPicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri: Uri? -> audioUri = uri }
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? -> audioUri = persist(uri) }
 
     val coverPicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri: Uri? -> coverUri = uri }
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? -> coverUri = persist(uri) }
 
     val predefinedSources = listOf("Suno", "Producer")
     var expanded by remember { mutableStateOf(false) }
@@ -156,13 +171,13 @@ fun SongInputScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    OutlinedButton(onClick = { audioPicker.launch("audio/*") }, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { audioPicker.launch(arrayOf("audio/*")) }, modifier = Modifier.fillMaxWidth()) {
                         Text("Audio")
                     }
                     Text(audioUri?.lastPathSegment ?: "Není", style = MaterialTheme.typography.bodySmall)
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    OutlinedButton(onClick = { coverPicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { coverPicker.launch(arrayOf("image/*")) }, modifier = Modifier.fillMaxWidth()) {
                         Text("Cover")
                     }
                     if (coverUri != null) {
